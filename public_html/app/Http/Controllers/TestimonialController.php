@@ -95,6 +95,53 @@ class TestimonialController extends Controller
         ]);
     }
 
+
+
+    /**
+ * Update the specified testimonial
+ */
+public function update(Request $request, Testimonial $testimonial): JsonResponse
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|max:255',
+        'location' => 'nullable|string|max:255',
+        'diving_experience' => ['nullable', Rule::in(['beginner', 'intermediate', 'advanced', 'expert'])],
+        'rating' => 'required|integer|min:1|max:5',
+        'testimonial' => 'required|string|min:10|max:2000',
+        'course_taken' => 'nullable|string|max:255',
+        'status' => ['required', Rule::in(['pending', 'approved', 'rejected'])],
+    ]);
+
+    try {
+        $testimonial->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'location' => $validated['location'] ?? null,
+            'diving_experience' => $validated['diving_experience'] ?? null,
+            'rating' => $validated['rating'],
+            'testimonial' => $validated['testimonial'],
+            'course_taken' => $validated['course_taken'] ?? null,
+            'status' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Testimonial updated successfully.',
+            'data' => $testimonial
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to update testimonial.',
+            'error' => config('app.debug') ? $e->getMessage() : null
+        ], 500);
+    }
+}
+
+
+
+
     /**
      * Update testimonial status (for admin use)
      */

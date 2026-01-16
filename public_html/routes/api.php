@@ -30,18 +30,18 @@ Route::middleware('auth:sanctum')->group(function () {
     // Auth routes
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/user', [AuthController::class, 'user']);
-    
+
     // Booking routes
     Route::post('/bookings/create', [BookingController::class, 'store']);
     Route::get('/bookings/user/{userId}', [BookingController::class, 'getUserBookings']);
     Route::get('/bookings/{id}', [BookingController::class, 'show']);
     Route::post('/bookings/{id}/cancel', [BookingController::class, 'cancel']);
-    
+
     // Certification routes (user applications)
     Route::post('/certifications/apply', [CertificationController::class, 'apply']);
     Route::get('/certifications/user/{userId}', [CertificationController::class, 'getUserApplications']);
     Route::put('/certifications/applications/{id}', [CertificationController::class, 'updateApplication']);
-     Route::get('/profile', [AuthController::class, 'getProfile']);
+    Route::get('/profile', [AuthController::class, 'getProfile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
 });
 
@@ -105,11 +105,12 @@ Route::prefix('testimonials')->group(function () {
     Route::post('/', [TestimonialController::class, 'store']);
     Route::get('/stats', [TestimonialController::class, 'stats']);
     Route::get('/{testimonial}', [TestimonialController::class, 'show']);
-    
+
     Route::middleware(['auth:sanctum'])->group(function () {
+        Route::put('/{testimonial}', [TestimonialController::class, 'update']);
         Route::patch('/{testimonial}/status', [TestimonialController::class, 'updateStatus']);
         Route::delete('/{testimonial}', [TestimonialController::class, 'destroy']);
     });
 });
 
-    
+

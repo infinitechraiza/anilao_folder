@@ -199,27 +199,26 @@ const AdminTestimonialsPage = () => {
       const token = localStorage.getItem("token");
       console.log("token:", token);
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/testimonials`,
-        {
-          method: "POST",
-          headers: {
-            ...(token && { Authorization: `Bearer ${token}` }),
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            location: formData.location || null,
-            diving_experience: formData.diving_experience || null,
-            rating: formData.rating,
-            testimonial: formData.testimonial,
-            course_taken: formData.course_taken || null,
-          }),
-        }
-      );
+      const response = await fetch("/api/testimonials", {
+        // Changed this line!
+        method: "POST",
+        headers: {
+          ...(token && { Authorization: `Bearer ${token}` }),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          location: formData.location || null,
+          diving_experience: formData.diving_experience || null,
+          rating: formData.rating,
+          testimonial: formData.testimonial,
+          course_taken: formData.course_taken || null,
+        }),
+      });
 
       const data = await response.json();
+      console.log("Create testimonial raw response:", data);
 
       if (response.ok && data.success) {
         toast({
@@ -229,11 +228,12 @@ const AdminTestimonialsPage = () => {
         setIsCreateDialogOpen(false);
         resetForm();
         fetchTestimonials();
+        window.location.reload();
       } else {
         console.error("Create testimonial error:", data);
         toast({
           title: "Error",
-          description: data.message || "Failed to create testimonial",
+          description: data.message || "Failed to create testimonial.",
           variant: "destructive",
         });
       }
@@ -241,8 +241,7 @@ const AdminTestimonialsPage = () => {
       console.error("Network error:", error);
       toast({
         title: "Error",
-        description:
-          "Network error. Please check your connection and try again.",
+        description: "Failed to save testimonials.",
         variant: "destructive",
       });
     } finally {
@@ -267,6 +266,7 @@ const AdminTestimonialsPage = () => {
     }
 
     setIsSubmitting(true);
+    console.log("setIsSubmitting: ", setIsSubmitting(true));
 
     try {
       const token = localStorage.getItem("token");
@@ -277,8 +277,8 @@ const AdminTestimonialsPage = () => {
         {
           method: "PUT",
           headers: {
-            ...(token && { Authorization: `Bearer ${token}` }),
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             name: formData.name,
@@ -293,9 +293,11 @@ const AdminTestimonialsPage = () => {
         }
       );
 
+      console.log("response:", response);
+
       const data = await response.json();
-      console.log("Testimonial Data:", data);
-      if (response.ok && data.success) {
+      console.log("Create testimonial raw response:", data.success);
+      if (data.success) {
         toast({
           title: "Success",
           description: "Testimonial updated successfully",
