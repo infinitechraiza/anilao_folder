@@ -24,6 +24,7 @@ class AuthController extends Controller
             'medical_conditions' => 'nullable|string',
             'diving_experience' => 'nullable|string',
             'current_certification_level' => 'nullable|string',
+            'role' => 'required|string',
         ]);
 
         if ($validator->fails()) {
@@ -44,6 +45,7 @@ class AuthController extends Controller
             'medical_conditions' => $request->medical_conditions,
             'diving_experience' => $request->diving_experience,
             'current_certification_level' => $request->current_certification_level,
+            'role' => $request->role,
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -85,7 +87,7 @@ class AuthController extends Controller
             'success' => true,
             'message' => 'Login successful',
             'user' => $user,
-            'token' => $token
+            'token' => $token,
         ]);
     }
 
@@ -122,17 +124,17 @@ class AuthController extends Controller
         ]);
     }
 
-     public function updateProfile(Request $request)
+    public function updateProfile(Request $request)
     {
         $user = $request->user();
-        
+
         if (!$user) {
             return response()->json([
                 'success' => false,
                 'message' => 'User not authenticated'
             ], 401);
         }
-        
+
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
@@ -142,6 +144,7 @@ class AuthController extends Controller
             'medical_conditions' => 'nullable|string',
             'diving_experience' => 'nullable|string',
             'current_certification_level' => 'nullable|string',
+            'role' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -160,7 +163,8 @@ class AuthController extends Controller
             'emergency_contact_phone',
             'medical_conditions',
             'diving_experience',
-            'current_certification_level'
+            'current_certification_level',
+            'role'
         ]));
 
         return response()->json([

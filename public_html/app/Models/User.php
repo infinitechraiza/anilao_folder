@@ -21,6 +21,7 @@ class User extends Authenticatable
         'medical_conditions',
         'diving_experience',
         'current_certification_level',
+        'role',
     ];
 
     protected $hidden = [
